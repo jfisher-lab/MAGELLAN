@@ -69,6 +69,7 @@ classifiers = [
 
 [project.optional-dependencies]
 visualisation = ["pygraphviz"]
+rawsciplex = ["scanpy", "anndata", "joblib"]
 z3 = ["z3"]
 latex = ["pydot", "graphviz"]
 testing = ["pytest", "pytest-md", "pytest-md-report"]
