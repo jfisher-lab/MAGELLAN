@@ -1,23 +1,3 @@
-"""On-path weight floor: a one-sided loss penalty on signal-carrying edges.
-
-An edge is "on-path" if it lies on at least one shortest path from a
-perturbation source node to an observation (expectation) node in the training
-data.  The on-path floor penalty pulls those edge weights up toward a per-edge
-target ``onpath_floor_target / sqrt(in_degree(dst))``, so the network preserves
-signal propagation to phenotype nodes without constraining edges that are
-already strong.
-
-This module is consumed via the ``loss_fn`` hook on
-:func:`magellan.gnn_model.train_model`: build the wrapped loss with
-:func:`_make_onpath_floor_wrapper` and pass it as ``loss_fn=``.
-
-``compute_onpath_edge_mask`` is the primitive public API (takes graph + dicts).
-``_compute_onpath_edge_mask`` is a thin convenience wrapper over a
-:class:`TrainingBundle`.  The minimal :class:`TrainingBundle`/:class:`SplitData`
-dataclasses defined here exist for that wrapper and for behavioural tests; the
-benchmark pipeline carries its own richer equivalents.
-"""
-
 from __future__ import annotations
 
 from collections import OrderedDict
@@ -34,10 +14,7 @@ if TYPE_CHECKING:
 @dataclass
 class SplitData:
     """Minimal per-split container.
-
-    Only ``pert_dic`` is read by the on-path mask; the remaining fields exist
-    so a full bundle can be constructed without coupling to the benchmark's
-    richer split structure.
+    Only ``pert_dic`` is read by the on-path mask.
 
     Args:
         pert_dic: Dictionary of perturbations
@@ -67,9 +44,7 @@ class SplitData:
 class TrainingBundle:
     """Minimal training bundle for the on-path mask.
 
-    The mask reads only ``G``, ``node_dic``, ``edge_idx`` and
-    ``splits["train"].pert_dic``.  The other fields mirror the benchmark's
-    bundle shape so existing call sites and tests can construct it uniformly.
+    The mask reads only ``G``, ``node_dic``, ``edge_idx`` and  ``splits["train"].pert_dic``.
 
     Args:
         G: Graph
